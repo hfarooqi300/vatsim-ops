@@ -1,0 +1,17 @@
+export const MAJOR_AIRPORTS: Record<string, { lat: number; lng: number; name: string }> = {
+    'EGLL': { lat: 51.4700, lng: -0.4543, name: 'London Heathrow' },
+    'KJFK': { lat: 40.6413, lng: -73.7781, name: 'New York JFK' },
+    'EDDF': { lat: 50.0379, lng: 8.5622, name: 'Frankfurt' },
+    'OMDB': { lat: 25.2532, lng: 55.3657, name: 'Dubai International' },
+    'RJTT': { lat: 35.5494, lng: 139.7798, name: 'Tokyo Haneda' },
+    'KSFO': { lat: 37.6191, lng: -122.3747, name: 'San Francisco' },
+    'KLAX': { lat: 33.9416, lng: -118.4085, name: 'Los Angeles' },
+    'LFPG': { lat: 49.0097, lng: 2.5479, name: 'Paris Charles de Gaulle' },
+    'EHAM': { lat: 52.3105, lng: 4.7683, name: 'Amsterdam Schiphol' },
+    'VHHH': { lat: 22.3080, lng: 113.9185, name: 'Hong Kong' },
+    'WSSS': { lat: 1.3644, lng: 103.9915, name: 'Singapore Changi' },
+    'YMML': { lat: -37.6690, lng: 144.8410, name: 'Melbourne' },
+    'YSSY': { lat: -33.9399, lng: 151.1753, name: 'Sydney' },
+    'SBGR': { lat: -23.4356, lng: -46.4731, name: 'São Paulo/Guarulhos' },
+    'FACT': { lat: -33.9715, lng: 18.6021, name: 'Cape Town' },
+};

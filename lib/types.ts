@@ -79,6 +79,7 @@ export interface User {
     cid?: number;
     bio?: string;
     is_premium: boolean;
+    stripe_customer_id?: string;
     created_at: string;
 }
 

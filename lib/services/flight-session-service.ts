@@ -1,8 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import { VatsimPilot } from '../types';
 
+/**
+ * SECURITY WARNING: This service uses the SUPABASE_SERVICE_ROLE_KEY.
+ * It MUST only be executed in a secure server-side environment.
+ * NEVER reference this service or the service-role key in client-side bundles.
+ */
 class FlightSessionService {
     private getSupabase() {
+        // Isolation: This client bypasses RLS and should be used with extreme caution.
         return createClient(
             process.env.NEXT_PUBLIC_SUPABASE_URL!,
             process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -20,7 +26,7 @@ class FlightSessionService {
         // 2. Insert into flight_sessions
         // We try to link to a registered user if they have the same CID
         const { data: user } = await supabase
-            .from('users')
+            .from('profiles')
             .select('id')
             .eq('cid', pilot.cid)
             .single();

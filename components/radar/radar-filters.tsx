@@ -1,158 +1,124 @@
 'use client';
 
-import { useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Filter, X, Plane, Radio } from 'lucide-react';
+import { Search, X, Plane, Radio, ChevronDown, ChevronUp } from 'lucide-react';
 
 export function RadarFilters() {
     const { filters, setFilters, resetFilters } = useAppStore();
-    const [isExpanded, setIsExpanded] = useState(false);
 
     return (
-        <Card className="glass-card">
-            <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg flex items-center gap-2">
-                        <Filter className="w-5 h-5" />
-                        Filters
-                    </CardTitle>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setIsExpanded(!isExpanded)}
-                    >
-                        {isExpanded ? 'Collapse' : 'Expand'}
-                    </Button>
-                </div>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-                {/* Search */}
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="space-y-8">
+            {/* Search Section */}
+            <div className="space-y-3">
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Find Flight</Label>
+                <div className="relative group">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground transition-colors group-focus-within:text-primary" />
                     <Input
-                        placeholder="Search callsign, CID, airport..."
+                        placeholder="Callsign or Pilot ID"
                         value={filters.searchQuery}
-                        onChange={(e) => setFilters({ searchQuery: e.target.value })}
-                        className="pl-10"
+                        onChange={(e) => setFilters({ searchQuery: e.target.value.toUpperCase() })}
+                        className="pl-11 h-12 bg-secondary/30 border-border/50 rounded-2xl text-sm font-medium placeholder:font-normal"
                     />
                     {filters.searchQuery && (
                         <button
                             onClick={() => setFilters({ searchQuery: '' })}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 hover:bg-secondary rounded-full transition-colors"
                         >
                             <X className="w-4 h-4" />
                         </button>
                     )}
                 </div>
+            </div>
 
-                {isExpanded && (
-                    <>
-                        {/* Display toggles */}
-                        <div className="space-y-3 pt-2 border-t border-border">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Plane className="w-4 h-4 text-blue-500" />
-                                    <Label htmlFor="show-pilots">Show Pilots</Label>
-                                </div>
-                                <Switch
-                                    id="show-pilots"
-                                    checked={filters.showPilots}
-                                    onCheckedChange={(checked) => setFilters({ showPilots: checked })}
-                                />
+            {/* Display Layers */}
+            <div className="space-y-4">
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Map Layers</Label>
+                <div className="space-y-2">
+                    <div className="flex items-center justify-between p-4 rounded-2xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-colors">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-aviation-blue/10 rounded-xl">
+                                <Plane className="w-4 h-4 text-aviation-blue" />
                             </div>
-
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Radio className="w-4 h-4 text-green-500" />
-                                    <Label htmlFor="show-controllers">Show ATC</Label>
-                                </div>
-                                <Switch
-                                    id="show-controllers"
-                                    checked={filters.showControllers}
-                                    onCheckedChange={(checked) => setFilters({ showControllers: checked })}
-                                />
-                            </div>
+                            <span className="text-sm font-bold">Show Pilots</span>
                         </div>
+                        <Switch
+                            checked={filters.showPilots}
+                            onCheckedChange={(checked) => setFilters({ showPilots: checked })}
+                        />
+                    </div>
 
-                        {/* Altitude filters */}
-                        <div className="space-y-3 pt-2 border-t border-border">
-                            <Label className="text-sm font-semibold">Altitude Range</Label>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <Label htmlFor="min-alt" className="text-xs text-muted-foreground">
-                                        Min (ft)
-                                    </Label>
-                                    <Input
-                                        id="min-alt"
-                                        type="number"
-                                        value={filters.minAltitude}
-                                        onChange={(e) => setFilters({ minAltitude: parseInt(e.target.value) || 0 })}
-                                        className="mt-1"
-                                    />
-                                </div>
-                                <div>
-                                    <Label htmlFor="max-alt" className="text-xs text-muted-foreground">
-                                        Max (ft)
-                                    </Label>
-                                    <Input
-                                        id="max-alt"
-                                        type="number"
-                                        value={filters.maxAltitude}
-                                        onChange={(e) => setFilters({ maxAltitude: parseInt(e.target.value) || 60000 })}
-                                        className="mt-1"
-                                    />
-                                </div>
+                    <div className="flex items-center justify-between p-4 rounded-2xl bg-secondary/20 border border-border/40 hover:bg-secondary/30 transition-colors">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-aviation-green/10 rounded-xl">
+                                <Radio className="w-4 h-4 text-aviation-green" />
                             </div>
+                            <span className="text-sm font-bold">Show ATC</span>
                         </div>
+                        <Switch
+                            checked={filters.showControllers}
+                            onCheckedChange={(checked) => setFilters({ showControllers: checked })}
+                        />
+                    </div>
+                </div>
+            </div>
 
-                        {/* Flight status */}
-                        <div className="space-y-3 pt-2 border-t border-border">
-                            <Label className="text-sm font-semibold">Flight Status</Label>
-                            <div className="flex items-center justify-between">
-                                <Label htmlFor="only-grounded" className="text-sm">Only Grounded</Label>
-                                <Switch
-                                    id="only-grounded"
-                                    checked={filters.onlyGrounded}
-                                    onCheckedChange={(checked) => {
-                                        setFilters({
-                                            onlyGrounded: checked,
-                                            onlyAirborne: checked ? false : filters.onlyAirborne
-                                        });
-                                    }}
-                                />
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <Label htmlFor="only-airborne" className="text-sm">Only Airborne</Label>
-                                <Switch
-                                    id="only-airborne"
-                                    checked={filters.onlyAirborne}
-                                    onCheckedChange={(checked) => {
-                                        setFilters({
-                                            onlyAirborne: checked,
-                                            onlyGrounded: checked ? false : filters.onlyGrounded
-                                        });
-                                    }}
-                                />
-                            </div>
-                        </div>
+            {/* Altitude Controls */}
+            <div className="space-y-4">
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Altitude Range (ft)</Label>
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                        <Input
+                            type="number"
+                            value={filters.minAltitude}
+                            onChange={(e) => setFilters({ minAltitude: parseInt(e.target.value) || 0 })}
+                            className="h-10 bg-secondary/20 border-border/40 rounded-xl text-xs font-bold px-4"
+                            placeholder="Min"
+                        />
+                    </div>
+                    <div className="space-y-1.5">
+                        <Input
+                            type="number"
+                            value={filters.maxAltitude}
+                            onChange={(e) => setFilters({ maxAltitude: parseInt(e.target.value) || 60000 })}
+                            className="h-10 bg-secondary/20 border-border/40 rounded-xl text-xs font-bold px-4"
+                            placeholder="Max"
+                        />
+                    </div>
+                </div>
+            </div>
 
-                        {/* Reset button */}
-                        <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={resetFilters}
-                        >
-                            Reset All Filters
-                        </Button>
-                    </>
-                )}
-            </CardContent>
-        </Card>
+            {/* Flight Phase */}
+            <div className="space-y-4">
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider px-1">Flight Status</Label>
+                <div className="grid grid-cols-2 gap-3">
+                    <Button
+                        variant={filters.onlyAirborne ? "secondary" : "outline"}
+                        className={`h-11 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all ${filters.onlyAirborne ? 'bg-aviation-blue/10 text-aviation-blue border-aviation-blue/30' : 'border-border/40'}`}
+                        onClick={() => setFilters({ onlyAirborne: !filters.onlyAirborne, onlyGrounded: false })}
+                    >
+                        Airborne
+                    </Button>
+                    <Button
+                        variant={filters.onlyGrounded ? "secondary" : "outline"}
+                        className={`h-11 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all ${filters.onlyGrounded ? 'bg-aviation-amber/10 text-aviation-amber border-aviation-amber/30' : 'border-border/40'}`}
+                        onClick={() => setFilters({ onlyGrounded: !filters.onlyGrounded, onlyAirborne: false })}
+                    >
+                        On Ground
+                    </Button>
+                </div>
+            </div>
+
+            <Button
+                variant="ghost"
+                className="w-full h-10 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-xl transition-all"
+                onClick={resetFilters}
+            >
+                Clear All Filters
+            </Button>
+        </div>
     );
 }

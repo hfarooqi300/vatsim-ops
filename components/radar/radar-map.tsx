@@ -6,6 +6,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { VatsimPilot, VatsimController } from '@/lib/types';
 import { useAppStore } from '@/lib/store';
 import { Plane, Radio } from 'lucide-react';
+import { MAJOR_AIRPORTS } from '@/lib/airports';
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 
@@ -90,55 +91,100 @@ export function RadarMap({ onPilotClick, onControllerClick }: RadarMapProps) {
                 let marker = markersRef.current.get(markerId);
 
                 if (!marker) {
-                    // Create new marker
                     const el = document.createElement('div');
+                    const isAirborne = pilot.groundspeed > 50;
+
                     el.innerHTML = `
-            <div class="relative group cursor-pointer">
-              <div class="w-6 h-6 rounded-full bg-blue-500 border-2 border-white shadow-[0_0_15px_rgba(59,130,246,0.5)] flex items-center justify-center hover:scale-125 hover:bg-blue-400 transition-all duration-300">
-                <svg class="w-3.5 h-3.5 text-white drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-                </svg>
-              </div>
-              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-2 py-1 bg-slate-950/90 text-white text-[10px] font-bold rounded border border-white/10 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none shadow-xl">
-                ${pilot.callsign}
-              </div>
-            </div>
-          `;
+                        <div class="relative group cursor-pointer">
+                            <div class="transition-all duration-500 ease-out" style="transform: rotate(${pilot.heading}deg)">
+                                <div class="w-8 h-8 flex items-center justify-center relative">
+                                    <div class="absolute inset-0 bg-white/5 rounded-full scale-150 blur-sm group-hover:bg-white/10 transition-colors"></div>
+                                    <svg viewBox="0 0 24 24" class="w-6 h-6 ${isAirborne ? 'text-aviation-blue' : 'text-zinc-500'} drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]" fill="currentColor">
+                                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="absolute top-[120%] left-1/2 -translate-x-1/2 px-2 py-0.5 bg-[#09090b]/90 border border-white/10 rounded-md shadow-2xl scale-0 group-hover:scale-100 transition-all origin-top z-50">
+                                <span class="text-[9px] font-black tracking-widest text-white uppercase">${pilot.callsign}</span>
+                            </div>
+                        </div>
+                    `;
 
                     marker = new mapboxgl.Marker({ element: el })
                         .setLngLat([pilot.longitude, pilot.latitude])
                         .addTo(map.current!);
 
-                    el.addEventListener('click', () => {
+                    el.addEventListener('click', (e) => {
+                        e.stopPropagation();
                         onPilotClick?.(pilot);
                     });
 
                     markersRef.current.set(markerId, marker);
                 } else {
-                    // Update existing marker position
                     marker.setLngLat([pilot.longitude, pilot.latitude]);
+                    const el = marker.getElement();
+                    const rotationContainer = el.querySelector('div > div');
+                    if (rotationContainer) {
+                        (rotationContainer as HTMLElement).style.transform = `rotate(${pilot.heading}deg)`;
+                    }
                 }
             });
         }
 
-        // Filter and add controller markers
-        if (filters.showControllers) {
-            controllers.forEach(controller => {
-                const markerId = `controller-${controller.callsign}`;
-                currentMarkers.add(markerId);
+        // Render Airport and ATC Hubs
+        Object.entries(MAJOR_AIRPORTS as Record<string, any>).forEach(([icao, data]) => {
+            const markerId = `airport-${icao}`;
+            currentMarkers.add(markerId);
 
-                let marker = markersRef.current.get(markerId);
+            let marker = markersRef.current.get(markerId);
 
-                if (!marker && controller.callsign) {
-                    // Controllers don't have coordinates in VATSIM data
-                    // We'd need to geocode their position or use FIR boundaries
-                    // For now, skip rendering controller positions on map
-                    // They'll be shown in the sidebar
-                }
-            });
-        }
+            // Check if this airport has active ATC
+            const airportControllers = controllers.filter(c => c.callsign?.startsWith(icao));
+            const hasATC = airportControllers.length > 0;
 
-        // Remove markers that are no longer needed
+            if (!marker) {
+                const el = document.createElement('div');
+                el.innerHTML = `
+                    <div class="relative group cursor-pointer flex flex-col items-center">
+                        <div class="flex flex-col items-center group-hover:scale-110 transition-transform">
+                            ${hasATC ? `
+                                <div class="w-7 h-7 bg-aviation-green border border-white/20 rounded-lg flex items-center justify-center shadow-lg shadow-aviation-green/20">
+                                    <svg viewBox="0 0 24 24" class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z"/>
+                                    </svg>
+                                </div>
+                            ` : `
+                                <div class="w-2.5 h-2.5 bg-white/20 border border-white/40 rounded-full"></div>
+                            `}
+                            <span class="mt-1 text-[9px] font-black tracking-widest text-white/50 group-hover:text-white transition-colors">${icao}</span>
+                        </div>
+                        
+                        <!-- ATC Detail Tooltip -->
+                        ${hasATC ? `
+                            <div class="absolute bottom-[130%] left-1/2 -translate-x-1/2 bg-[#09090b]/95 border border-aviation-green/30 px-3 py-2 rounded-xl shadow-2xl scale-0 group-hover:scale-100 transition-all origin-bottom min-w-[120px] z-[60]">
+                                <p class="text-[8px] font-black text-aviation-green tracking-widest uppercase mb-2">Active Control</p>
+                                <div class="space-y-1.5">
+                                    ${airportControllers.map(c => `
+                                        <div class="flex justify-between items-center gap-4">
+                                            <span class="text-[10px] font-bold text-white/90">${c.callsign.split('_').pop()}</span>
+                                            <span class="text-[9px] font-mono text-white/40">${c.frequency}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                marker = new mapboxgl.Marker({ element: el })
+                    .setLngLat([data.lng, data.lat])
+                    .addTo(map.current!);
+
+                markersRef.current.set(markerId, marker);
+            }
+        });
+
+        // Cleanup
         markersRef.current.forEach((marker, id) => {
             if (!currentMarkers.has(id)) {
                 marker.remove();
@@ -152,23 +198,27 @@ export function RadarMap({ onPilotClick, onControllerClick }: RadarMapProps) {
             <div ref={mapContainer} className="w-full h-full" />
 
             {!mapLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-background">
-                    <div className="text-center">
-                        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                        <p className="text-muted-foreground">Loading radar...</p>
+                <div className="absolute inset-0 flex items-center justify-center bg-[#09090b]">
+                    <div className="text-center space-y-4">
+                        <div className="w-12 h-12 border-2 border-aviation-blue border-t-transparent rounded-full animate-spin mx-auto shadow-[0_0_15px_rgba(34,211,238,0.2)]" />
+                        <p className="text-[10px] font-black tracking-[0.3em] text-aviation-blue uppercase">Initializing Systems</p>
                     </div>
                 </div>
             )}
 
-            {/* Map legend */}
-            <div className="absolute bottom-4 left-4 glass-card p-4 rounded-lg space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                    <div className="w-4 h-4 rounded-full bg-blue-500 border-2 border-white" />
-                    <span>Pilots ({pilots.length})</span>
+            {/* Tactical Map Legend */}
+            <div className="absolute bottom-10 left-10 p-5 rounded-[2rem] bg-[#09090b]/60 backdrop-blur-2xl border border-white/5 shadow-2xl space-y-4 animate-in slide-in-from-left duration-700">
+                <div className="flex items-center gap-3">
+                    <div className="w-2.5 h-2.5 rounded-full bg-aviation-blue shadow-[0_0_8px_rgba(34,211,238,0.4)]" />
+                    <span className="text-[10px] font-bold tracking-widest text-white/70 uppercase">Airborne Traffic</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                    <div className="w-4 h-4 rounded-full bg-green-500 border-2 border-white" />
-                    <span>ATC ({controllers.length})</span>
+                <div className="flex items-center gap-3">
+                    <div className="w-2.5 h-2.5 rounded-lg bg-aviation-green shadow-[0_0_8px_rgba(34,197,94,0.4)]" />
+                    <span className="text-[10px] font-bold tracking-widest text-white/70 uppercase">Active Control Hubs</span>
+                </div>
+                <div className="flex items-center gap-3 opacity-40">
+                    <div className="w-2 h-2 rounded-full bg-white/50" />
+                    <span className="text-[10px] font-bold tracking-widest text-white/70 uppercase">Standard Hubs</span>
                 </div>
             </div>
         </div>

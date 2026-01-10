@@ -61,7 +61,7 @@ export async function getUserStats() {
 
     // Find users CID first
     const { data: profile } = await supabase
-        .from('users')
+        .from('profiles')
         .select('cid')
         .eq('id', user.id)
         .single();

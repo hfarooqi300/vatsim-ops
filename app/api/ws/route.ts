@@ -12,8 +12,8 @@ export async function GET(request: NextRequest) {
     const stream = new ReadableStream({
         async start(controller) {
             let userFavorites: { pilots: number[] } = { pilots: [] };
-
-            // Load favorites once at start
+            // Load profile for premium status
+            let isPremium = false;
             if (userId) {
                 const cookieStore = await cookies();
                 const supabase = createServerClient(
@@ -23,6 +23,13 @@ export async function GET(request: NextRequest) {
                         cookies: { get(name: string) { return cookieStore.get(name)?.value; } },
                     }
                 );
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('is_premium')
+                    .eq('id', userId)
+                    .single();
+                isPremium = profile?.is_premium || false;
+
                 const { data: favs } = await supabase
                     .from('favorite_pilots')
                     .select('pilot_cid')
@@ -46,14 +53,27 @@ export async function GET(request: NextRequest) {
                 if (userId && userFavorites.pilots.length > 0) {
                     diff.pilots.added.forEach(pilot => {
                         if (userFavorites.pilots.includes(pilot.cid)) {
-                            personalNotifications.push({
+                            const notification = {
                                 id: crypto.randomUUID(),
                                 type: 'PILOT_ONLINE',
                                 title: 'Favorite Pilot Online',
                                 message: `${pilot.callsign} (${pilot.name}) is now online!`,
                                 created_at: new Date().toISOString(),
                                 read: false
-                            });
+                            };
+                            personalNotifications.push(notification);
+
+                            // Trigger push notification if premium
+                            if (isPremium) {
+                                import('@/lib/services/push-notification-service').then(({ pushNotificationService }) => {
+                                    pushNotificationService.sendToUser(
+                                        userId,
+                                        notification.title,
+                                        notification.message,
+                                        { pilot }
+                                    );
+                                });
+                            }
                         }
                     });
                 }

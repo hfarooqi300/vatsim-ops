@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (session?.user) {
                 // Fetch extended user profile from our DB
                 const { data: profile } = await supabase
-                    .from('users')
+                    .from('profiles')
                     .select('*')
                     .eq('id', session.user.id)
                     .single();
@@ -70,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             async (event, session) => {
                 if (session?.user) {
                     const { data: profile } = await supabase
-                        .from('users')
+                        .from('profiles')
                         .select('*')
                         .eq('id', session.user.id)
                         .single();
