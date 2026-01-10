@@ -5,18 +5,21 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: '2023-10-16' as any,
-});
+const STRIPE_ENABLED = false; // Stripe is intentionally disabled per user requirement
+
+// Lazy initialization of Stripe to avoid runtime errors if keys are missing
+let stripe: Stripe | null = null;
+if (STRIPE_ENABLED && process.env.STRIPE_SECRET_KEY) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: '2023-10-16' as any,
+    });
+}
 
 export async function createCheckoutSession(priceId: string) {
-    // 1. Get user session
-    // Note: We'd normally use a real session here, but for now we'll simulate or use a mock ID
-    // In production, this would use the authenticated user's ID
-
-    // For now, redirect to a mock success if keys aren't set
-    if (!process.env.STRIPE_SECRET_KEY) {
-        redirect('/settings?status=mock_success');
+    // 1. Stripe Guard - intentionally disabled
+    if (!STRIPE_ENABLED || !stripe) {
+        console.warn('Stripe checkout is currently disabled.');
+        redirect('/settings?error=billing_unavailable');
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -30,6 +33,12 @@ export async function createCheckoutSession(priceId: string) {
 }
 
 export async function createPortalSession(stripeCustomerId: string) {
+    // 1. Stripe Guard - intentionally disabled
+    if (!STRIPE_ENABLED || !stripe) {
+        console.warn('Stripe portal is currently disabled.');
+        redirect('/settings?error=billing_unavailable');
+    }
+
     const session = await stripe.billingPortal.sessions.create({
         customer: stripeCustomerId,
         return_url: `${process.env.NEXT_PUBLIC_SITE_URL}/settings`,

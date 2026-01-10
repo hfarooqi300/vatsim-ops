@@ -315,15 +315,14 @@ export default function SettingsPage() {
 
                             <div className="mt-12 space-y-3">
                                 <Button
-                                    className="w-full h-14 rounded-2xl font-black text-xs uppercase tracking-widest bg-aviation-blue text-black hover:bg-aviation-blue/90 shadow-2xl shadow-aviation-blue/20 transition-all hover:scale-[1.03]"
-                                    onClick={() => !user.is_premium && createCheckoutSession('price_H5v87Y892S')}
-                                    disabled={user.is_premium}
+                                    className="w-full h-14 rounded-2xl font-black text-xs uppercase tracking-widest bg-white/5 text-muted-foreground border-white/5 cursor-not-allowed opacity-50"
+                                    disabled={true}
                                 >
-                                    {user.is_premium ? 'Active PRO Member' : 'Upgrade to PRO'}
+                                    PRO Tier (Coming Soon)
                                 </Button>
                                 {user.is_premium && (
-                                    <Button variant="ghost" className="w-full h-10 text-[10px] font-black uppercase tracking-[0.3em] hover:bg-white/5 text-aviation-blue" onClick={() => user.stripe_customer_id && createPortalSession(user.stripe_customer_id)}>
-                                        Manage Billing Center
+                                    <Button variant="ghost" className="w-full h-10 text-[10px] font-black uppercase tracking-[0.3em] hover:bg-white/5 text-muted-foreground opacity-50 cursor-not-allowed" disabled={true}>
+                                        Billing Portal (Inactive)
                                         <ExternalLink className="w-3.5 h-3.5 ml-2" />
                                     </Button>
                                 )}

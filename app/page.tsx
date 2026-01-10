@@ -254,11 +254,11 @@ export default function MarketingLandingPage() {
                                     ))}
                                 </ul>
                             </div>
-                            <Link href="/dashboard" className="mt-12">
-                                <Button className="w-full h-14 rounded-3xl font-bold bg-aviation-blue text-black hover:bg-aviation-blue/90 shadow-xl shadow-aviation-blue/20 transition-all hover:scale-[1.02]">
-                                    Go PRO Now
+                            <div className="mt-12">
+                                <Button className="w-full h-14 rounded-3xl font-bold bg-white/5 text-muted-foreground border border-white/10 cursor-not-allowed opacity-50" disabled={true}>
+                                    PRO Tier (Coming Soon)
                                 </Button>
-                            </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
